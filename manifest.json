@@ -1,9 +1,11 @@
 {
-  "ver": "2.20261204.1-beta",
-  "bin": "https://raw.giteeusercontent.com/CY-flying/sweetfish-fw/raw/main/photopainter_album_2.20261204.1-beta.bin",
-  "sha256": "af48a37fb8322a42ef504e1fa714403672e6d2059bc606140af0383ea7a75c9c",
-  "size": 2169904,
+  "ver": "2.20261204.2-beta",
+  "bin": "https://raw.giteeusercontent.com/CY-flying/sweetfish-fw/raw/main/photopainter_album_2.20261204.2-beta.bin",
+  "sha256": "4ede514fd50b34aab78243c03d3371efcf30e3907e198010c22aeecde42a7421",
+  "size": 2169392,
   "desc": [
+    "温湿度补偿不再限制范围，可输入任意负数",
+    "在线更新默认地址改为Gitee国内直连，新设备开箱即用",
     "修复零点跨天后屏幕不刷新、时间停在23点的问题",
     "RTC 每30秒用联网校准时间对账，杜绝满刷后时间漂移",
     "在线升级下载期间不再阻塞整点刷新",
@@ -11,8 +13,6 @@
     "横屏显示整体旋转180度，竖屏不受影响",
     "温湿度曲线正确标出最高值与最低值",
     "修复在线更新说明中文末尾显示问号的问题",
-    "照片支持列表循环、固定单张、随机三种刷新方式",
-    "媒体资源可在线同步，语音包与字库按清单补齐",
     "内置中文AI助手，也可连接自建服务"
   ],
   "assets": [
