@@ -102,7 +102,7 @@
 
             <div class="tune-head" id="tuneHead" role="button" tabindex="0" aria-expanded="false" aria-controls="tuneFields"><h3><svg class="tune-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>色彩与质感</h3><button class="text-btn" id="btnResetTune" type="button">恢复默认</button></div>
             <div class="tune-fields" id="tuneFields" hidden>
-              <div class="field"><label for="optAlgo">抖动算法</label><select id="optAlgo"><option value="fs">细腻扩散 · 层次最丰富</option><option value="sierra">轻柔扩散 · 噪点最少</option><option value="bayer">规则网点 · 边缘锐利</option><option value="none">不抖动 · 色块平实</option></select></div>
+              <div class="field"><label for="optAlgo">抖动算法</label><select id="optAlgo"><optgroup label="经典"><option value="fs">细腻扩散 · 层次最丰富</option><option value="sierra">轻柔扩散 · 噪点最少</option><option value="bayer">规则网点 · 边缘锐利</option><option value="none">不抖动 · 色块平实</option></optgroup><optgroup label="FrameFilm 扩展"><option value="ff-smart">智能自适应 · 自动择优</option><option value="ff-fs">Floyd-Steinberg · 通用扩散</option><option value="ff-atkinson">Atkinson · 清淡高对比</option><option value="ff-stucki">Stucki · 细腻保留</option><option value="ff-jarvis">Jarvis · 柔和过渡</option><option value="ff-gamma">Gamma 感知 · 明暗更准</option><option value="ff-bayer">Bayer 4×4 · 规则网点</option><option value="ff-adaptive">边缘感知 · 保轮廓</option></optgroup></select></div>
               <div class="field"><label for="optStrength">误差强度 <span class="val" id="valStrength">1.00</span></label><input type="range" id="optStrength" min="0" max="1.5" step="0.05" value="1"></div>
               <div class="field"><label for="optSat">饱和度 <span class="val" id="valSat">+8%</span></label><input type="range" id="optSat" min="-40" max="60" step="2" value="8"></div>
               <div class="field"><label for="optContrast">对比度 <span class="val" id="valContrast">+4%</span></label><input type="range" id="optContrast" min="-30" max="40" step="2" value="4"></div>
@@ -200,7 +200,7 @@
             <div class="card-head"><div class="setting-title"><span class="setting-icon"><svg><use href="#i-thermo"></use></svg></span><h2>传感器</h2></div></div>
             <div class="status-group"><h3>当前读数</h3><dl class="kv"><dt>传感器原始</dt><dd id="sensRaw">—</dd><dt>补偿后</dt><dd id="sensAdj">—</dd></dl></div>
             <div class="field"><label>机身传感器校准</label>
-              <div class="row2"><div class="field"><label for="setTempOff">温度补偿（℃）<span class="val">±2</span></label><input type="number" id="setTempOff" step="0.1" min="-2" max="2" placeholder="0.0" inputmode="decimal"></div><div class="field"><label for="setHumOff">湿度补偿（%）<span class="val">±15</span></label><input type="number" id="setHumOff" step="1" min="-15" max="15" placeholder="0" inputmode="numeric"></div></div>
+              <div class="row2"><div class="field"><label for="setTempOff">温度补偿（℃）<span class="val">可为负</span></label><input type="number" id="setTempOff" step="any" placeholder="0.0" inputmode="text"></div><div class="field"><label for="setHumOff">湿度补偿（%）<span class="val">可为负</span></label><input type="number" id="setHumOff" step="1" placeholder="0" inputmode="text"></div></div>
             </div>
             <div class="actions"><button class="btn ghost sm" id="btnSaveBody" type="button">保存</button></div>
           </div>
@@ -270,7 +270,8 @@
               <div class="fw-remote" id="fwRemote" hidden></div>
             </div>
             <div class="online-ota assets-ota">
-              <div class="actions"><button class="btn ghost sm" id="btnAssetsGo" type="button">同步媒体资源</button><span class="field-note" id="assetsHint"></span></div>
+              <div class="actions"><button class="btn ghost sm" id="btnAssetsList" type="button">选择资源</button><button class="btn sm" id="btnAssetsGo" type="button" hidden>开始同步</button><span class="field-note" id="assetsHint"></span></div>
+              <div id="assetsGroups" hidden></div>
               <div class="bar-wrap" id="assetsProg" hidden><div class="bar-track"><i class="bar-fill" id="assetsBar"></i></div><div class="bar-meta"><span id="assetsPhase">准备中</span><span id="assetsPct">0%</span></div></div>
             </div>
           </div>

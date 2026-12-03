@@ -1,18 +1,18 @@
 {
-  "ver": "2.20261204.2-beta",
-  "bin": "https://raw.giteeusercontent.com/CY-flying/sweetfish-fw/raw/main/photopainter_album_2.20261204.2-beta.bin",
-  "sha256": "4ede514fd50b34aab78243c03d3371efcf30e3907e198010c22aeecde42a7421",
-  "size": 2169392,
+  "ver": "2.20261204.3-beta",
+  "bin": "https://raw.giteeusercontent.com/CY-flying/sweetfish-fw/raw/main/photopainter_album_2.20261204.3-beta.bin",
+  "sha256": "6fa8c034ade1cc6252a1afa3b632491552af245086398bb10b7b37a5b486298a",
+  "size": 2175872,
   "desc": [
+    "资源更新改为先列清单、按分类勾选（语音包/网页/图标/版式/字库/启动图），默认全选",
+    "修复资源同步因网页文件哈希过旧导致的失败项",
     "温湿度补偿不再限制范围，可输入任意负数",
     "在线更新默认地址改为Gitee国内直连，新设备开箱即用",
     "修复零点跨天后屏幕不刷新、时间停在23点的问题",
     "RTC 每30秒用联网校准时间对账，杜绝满刷后时间漂移",
-    "在线升级下载期间不再阻塞整点刷新",
     "修复配网后热点常开时登录页不弹、192.168.4.1打不开的问题",
     "横屏显示整体旋转180度，竖屏不受影响",
     "温湿度曲线正确标出最高值与最低值",
-    "修复在线更新说明中文末尾显示问号的问题",
     "内置中文AI助手，也可连接自建服务"
   ],
   "assets": [
@@ -463,14 +463,14 @@
     {
       "path": "/www/api.js",
       "url": "https://cdn.jsdelivr.net/gh/CY-flying/sweetfish-fw@main/assets/www/api.js",
-      "sha256": "2af3ff096dffc59a0259c9dddefac0db5158cf947f995d60d7209214aa4c6006",
-      "size": 27547
+      "sha256": "299eeb03205314148931a33c6711eb0b131a48ffcef4520c03ea7295ed555389",
+      "size": 27938
     },
     {
       "path": "/www/app.js",
       "url": "https://cdn.jsdelivr.net/gh/CY-flying/sweetfish-fw@main/assets/www/app.js",
-      "sha256": "4a3b812a4d5836a9a46df9fb663bdfaa6977c3fed02f0af76d7a188083d3b7e3",
-      "size": 178910
+      "sha256": "659f6600f4f78497d082575d817cd88ec23c6349dc0a88b66442b16dd5be526f",
+      "size": 180921
     },
     {
       "path": "/www/bar.js",
@@ -487,8 +487,8 @@
     {
       "path": "/www/dither.js",
       "url": "https://cdn.jsdelivr.net/gh/CY-flying/sweetfish-fw@main/assets/www/dither.js",
-      "sha256": "b6e1b88d8a97d5286eab6583ea7e18486b513429d3377d366f43c05ae1e3f3bf",
-      "size": 8385
+      "sha256": "8f0d56a370d0b1452e095a3da90a8dd862c98437426549ce9beec4162773fd5b",
+      "size": 23257
     },
     {
       "path": "/www/fonts.js",
@@ -505,8 +505,8 @@
     {
       "path": "/www/index.html",
       "url": "https://cdn.jsdelivr.net/gh/CY-flying/sweetfish-fw@main/assets/www/index.html",
-      "sha256": "cf32bcc9e95ad017f25cdbca1985fa99a415a6510441f4d9c9a26f5265fe2a38",
-      "size": 39039
+      "sha256": "156e3d72d68572189454ca4345b31b63954c0da739e2c885b2d959c130b3a092",
+      "size": 39709
     },
     {
       "path": "/www/monster.png",

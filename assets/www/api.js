@@ -560,13 +560,20 @@ var Api = (function () {
 
     /* ---- 在线媒体资源同步 ---- */
 
-    /* 开始同步。url 留空表示用设备里配置的清单地址。 */
-    assetsSync: function (url) {
+    /* 拉资源清单，按分类统计（语音包/网页/图标/版式/字库/启动图）。 */
+    assetsList: function () {
+      if (!base) return Promise.reject(new Error('未连接设备'));
+      return req('/api/assets/list', { timeout: 25000 });
+    },
+
+    /* 开始同步。url 留空 = 用设备里配置的清单地址；
+     * groups 是分类 id 数组（voice/www/icons/layout/fonts/boot），空 = 全部。 */
+    assetsSync: function (url, groups) {
       if (!base) return Promise.reject(new Error('未连接设备'));
       return req('/api/assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: url || '' }),
+        body: JSON.stringify({ url: url || '', groups: groups || [] }),
         timeout: 15000
       });
     },

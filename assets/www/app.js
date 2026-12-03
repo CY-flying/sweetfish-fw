@@ -3263,8 +3263,8 @@
     var hRaw = $('#setHumOff').value.trim();
     var t = tRaw === '' ? 0 : parseFloat(tRaw);
     var h = hRaw === '' ? 0 : parseInt(hRaw, 10);
-    if (!isFinite(t) || Math.abs(t) > 2) { toast('温度补偿要在 ±2℃ 以内（超了多半是填错了）', true); return; }
-    if (!isFinite(h) || Math.abs(h) > 15) { toast('湿度补偿要在 ±15% 以内', true); return; }
+    if (!isFinite(t)) { toast('温度补偿请填数字', true); return; }
+    if (!isFinite(h)) { toast('湿度补偿请填数字', true); return; }
 
     var btn = $('#btnSaveBody');
     btn.disabled = true;
@@ -3385,6 +3385,33 @@
    * 轮询间隔 1.5 秒：几十项资源、每项几百 KB，这个粒度足够，也不会把设备的
    * 单线程 httpd 压满。 */
   var assetsTimer = null;
+  var assetsGroups = null;    /* /api/assets/list 拉回来的分类清单 */
+
+  function fmtKB(n) {
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+  }
+
+  /* 渲染分类勾选框。默认全选，用户可只挑要更新的部分。 */
+  function renderAssetGroups(list) {
+    var box = $('#assetsGroups');
+    if (!box) return;
+    assetsGroups = (list && list.groups) || [];
+    if (!assetsGroups.length) { box.hidden = true; return; }
+    var html = '<div class="beep-groups" style="margin:8px 0 2px">';
+    assetsGroups.forEach(function (g) {
+      var kb = g.bytes ? ' · ' + fmtKB(g.bytes) : '';
+      html += '<label class="chk"><input type="checkbox" class="asset-grp" value="' + g.id +
+              '" checked><span>' + g.name + '（' + g.count + ' 项' + kb + '）</span></label>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+
+  function selectedAssetGroups() {
+    var boxes = document.querySelectorAll('.asset-grp:checked');
+    return Array.prototype.map.call(boxes, function (b) { return b.value; });
+  }
 
   function paintAssets(a) {
     if (!a) return;
@@ -3413,13 +3440,34 @@
     if (assetsTimer !== null) assetsTimer = setTimeout(pollAssets, 1500);
   }
 
-  if ($('#btnAssetsGo')) {
-    $('#btnAssetsGo').addEventListener('click', function () {
+  if ($('#btnAssetsList')) {
+    $('#btnAssetsList').addEventListener('click', function () {
       if (!Api.isOnline()) { toast('未连接设备', true); return; }
       var btn = this;
       btn.disabled = true;
-      Api.assetsSync('').then(function (a) {
+      Api.assetsList().then(function (list) {
+        btn.disabled = false;
+        renderAssetGroups(list);
+        if ($('#assetsHint')) $('#assetsHint').textContent = '已列出资源分类，默认全选';
+        if ($('#btnAssetsGo')) $('#btnAssetsGo').hidden = false;
+        if (!list || !list.groups || !list.groups.length) toast('清单里没有资源', true);
+      }).catch(function (e) {
+        btn.disabled = false;
+        toast('拉清单失败：' + (e && e.message || '未知错误'), true);
+      });
+    });
+  }
+
+  if ($('#btnAssetsGo')) {
+    $('#btnAssetsGo').addEventListener('click', function () {
+      if (!Api.isOnline()) { toast('未连接设备', true); return; }
+      var groups = selectedAssetGroups();
+      if (!groups.length) { toast('至少勾选一个分类', true); return; }
+      var btn = this;
+      btn.disabled = true;
+      Api.assetsSync('', groups).then(function (a) {
         paintAssets(a);
+        if ($('#assetsGroups')) $('#assetsGroups').hidden = true;
         if (assetsTimer) clearTimeout(assetsTimer);
         assetsTimer = setTimeout(pollAssets, 800);
       }).catch(function (e) {
