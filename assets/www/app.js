@@ -24,6 +24,8 @@
   var PAGE_META = {
     upload: ['CREATE', '创作与上屏', ''],
     gallery: ['COLLECTION', '相册管理', ''],
+    anniv: ['MEMORIAL', '纪念日', ''],
+    music: ['AUDIO', '音乐', ''],
     files: ['STORAGE', '文件管理', ''],
     settings: ['DEVICE', '设备设置', '']
   };
@@ -47,9 +49,10 @@
     if (meta) $('#pageTitle').textContent = meta[1];
     if (moveFocus) t.focus();
     if (t.dataset.tab === 'gallery') renderGallery();
-    /* 进设置页时顺手读一次音乐库：曲目列表依赖 SD 卡，开机时读没意义
-     * （那时可能还没连上），进页面时读最稳。 */
-    if (t.dataset.tab === 'settings' && typeof loadMusic === 'function') loadMusic(false);
+    if (t.dataset.tab === 'anniv') loadAnniv();
+    /* 进音乐页才去读曲目：列表依赖 SD 卡，进页面时读最稳 */
+    if (t.dataset.tab === 'music' && typeof loadMusic === 'function') loadMusic(false);
+    if (typeof musicPoll === 'function') musicPoll(t.dataset.tab === 'music');
     if (t.dataset.tab === 'settings') loadSettings();
     if (t.dataset.tab === 'files') loadFiles(FS_PATH);
   }
@@ -391,13 +394,21 @@
   var PICK_ORIENT = 'auto';
   var BAR_THEME = 'white';
   try { BAR_THEME = localStorage.getItem('pp_bar_theme') === 'black' ? 'black' : 'white'; } catch (e) {}
-  /* 工作台（布局 C）配色：白天 / 黑夜。存 config.json 的 wb_theme（day / night）。
-   * 黑夜不是"压成黑白"—— 是白底黑字整体反转，红蓝黄这些彩色保留。 */
+  /* 工作台（布局 C）配色：白天 / 黑夜 / 自动。存 config.json 的 wb_theme（day / night / auto）。
+   * 黑夜不是"压成黑白"—— 是白底黑字整体反转，红蓝黄这些彩色保留。
+   * 自动由固件按当天日出日落切；网页预览没有日出数据，按本地 6:00~18:00 近似。 */
   var WB_THEME = 'day';
   try {
     var _wbt = localStorage.getItem('pp_wb_theme');
-    WB_THEME = (_wbt === 'night' || _wbt === 'mono') ? 'night' : 'day';
+    WB_THEME = (_wbt === 'night' || _wbt === 'mono') ? 'night' : (_wbt === 'auto' ? 'auto' : 'day');
   } catch (e) {}
+
+  function wbIsNight() {
+    if (WB_THEME !== 'auto') return WB_THEME === 'night';
+    var n = new Date();
+    var h = n.getHours() + n.getMinutes() / 60;
+    return h < 6 || h >= 18;
+  }
 
   function isPortrait(o) { return !!o && o !== 'landscape'; }
 
@@ -1148,7 +1159,7 @@
     /* 与固件 draw_thermo_glyph() 同一套几何：细管（s/7）、圆球（2s/7）、
      * 顶部圆头 + 两条 1px 管壁 + 液柱 + 右侧三档刻度。
      * 以前是「0.22 宽实心管 + 0.34 球」，在 46px 的框里就是一根胖棒子。 */
-    var bg = (WB_THEME === 'night') ? '#0d0d0d' : '#f7f6f2';
+    var bg = (wbIsNight()) ? '#0d0d0d' : '#f7f6f2';
     var tubeW = Math.max(4, Math.min(8, Math.round(s / 7)));
     var r = Math.max(9, Math.round(s * 2 / 7));
     var cx = x + Math.round(s / 2) - 2;
@@ -1228,7 +1239,7 @@
   /* 变化量：升画红上箭头、降画蓝下箭头，数值只打绝对值。
    * val === null 表示这一次没有上一次的读数（刚开机 / 刚换卡）。 */
   function drawDelta(x, y, box, val, isTemp) {
-    var ink = (WB_THEME === 'night') ? NIGHT_INK : WX_INK;
+    var ink = (wbIsNight()) ? NIGHT_INK : WX_INK;
     if (typeof val !== 'number' || !isFinite(val)) {
       txt('--', x, y + box * 0.72, 24, ink);
       return;
@@ -1440,7 +1451,7 @@
    * 缺数据的格沿用上一个值，但线段画虚线（画 3 停 3）；
    * 最高/最低在对应点旁边标数值；横轴每 6 小时一个小刻度。 */
   function drawEnvChart(x, y, w, h, hist, isTemp) {
-    var night = WB_THEME === 'night';
+    var night = wbIsNight();
     var ink = night ? NIGHT_INK : WX_INK;
     var col = isTemp ? WX_RED : WX_BLUE;
 
@@ -1541,7 +1552,7 @@
    * 否则"预览即实物"就成了谎话。
    * 白天/黑夜只切 ink 与背景，彩色（红高低温、蓝湿度、黄太阳）都保留。 */
   function drawClimateWx(portrait, wx, now) {
-    var night = WB_THEME === 'night';
+    var night = wbIsNight();
     var ink = night ? NIGHT_INK : WX_INK;
     var temp = TEMP_SAMPLE.toFixed(1);
     var hum = String(Math.round(HUM_SAMPLE));
@@ -1615,7 +1626,7 @@
    * 与联网形态同一套骨架，只是没有天气那一行。日期与星期不再单独占位 ——
    * 下面的月历已经写清楚了今天几号、星期几。 */
   function drawClimateSensor(portrait, now) {
-    var night = WB_THEME === 'night';
+    var night = wbIsNight();
     var ink = night ? NIGHT_INK : WX_INK;
     var temp = TEMP_SAMPLE.toFixed(1);
     var hum = String(Math.round(HUM_SAMPLE));
@@ -1673,7 +1684,7 @@
     var now = new Date();
     var wx = wxData();
 
-    pctx.fillStyle = (WB_THEME === 'night') ? '#0d0d0d' : '#f7f6f2';
+    pctx.fillStyle = (wbIsNight()) ? '#0d0d0d' : '#f7f6f2';
     pctx.fillRect(0, 0, W, H);
     pctx.textBaseline = 'middle';
     pctx.textAlign = 'left';
@@ -2616,7 +2627,7 @@
   });
 
   function setWbTheme(theme, updatePreview) {
-    WB_THEME = (theme === 'night') ? 'night' : 'day';
+    WB_THEME = (theme === 'night') ? 'night' : (theme === 'auto' ? 'auto' : 'day');
     try { localStorage.setItem('pp_wb_theme', WB_THEME); } catch (e) {}
     $$('#wbTheme button').forEach(function (b) {
       var selected = b.dataset.wbTheme === WB_THEME;
@@ -3255,12 +3266,34 @@
 
   /* 保存机身传感器校准与按键提示音。走的是同一份 config.json（读-合并-写），
    * 所以不会把 WiFi、刷新间隔这些字段抹掉。 */
+  /* 补偿值可以填负数。number 输入框只认半角 "-"，中文输入法给出的是全角
+   * "－"（U+FF0D）或数学减号 "−"（U+2212），浏览器会当非法字符直接吞掉，
+   * 所以那个字的键盘输入注定失败 —— 另给一个 ± 按钮翻转符号，绕开键盘。 */
+  function bindSign(id) {
+    var btn = $('#' + id);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var el = btn.parentNode.querySelector('input');
+      if (!el) return;
+      var v = el.value.trim();
+      if (v === '') { toast('先填一个数字，再按这里翻正负'); el.focus(); return; }
+      el.value = v.charAt(0) === '-' ? v.slice(1) : '-' + v;
+      el.focus();
+    });
+  }
+  bindSign('btnTempSign');
+  bindSign('btnHumSign');
+
+  function numRaw(el) {
+    return el.value.trim().replace(/[\u2212\uFF0D\u2013\u2014]/g, '-');
+  }
+
   /* 「传感器」：只保存温湿度补偿。
    * 提示音从这张卡里分出去了 —— 它和语音包是一件事，和机壳烘热没关系。 */
   $('#btnSaveBody').addEventListener('click', function () {
     if (!Api.isOnline()) { toast('未连接设备，先在右上角「连接设备」', true); return; }
-    var tRaw = $('#setTempOff').value.trim();
-    var hRaw = $('#setHumOff').value.trim();
+    var tRaw = numRaw($('#setTempOff'));
+    var hRaw = numRaw($('#setHumOff'));
     var t = tRaw === '' ? 0 : parseFloat(tRaw);
     var h = hRaw === '' ? 0 : parseInt(hRaw, 10);
     if (!isFinite(t)) { toast('温度补偿请填数字', true); return; }
@@ -3423,7 +3456,7 @@
     if ($('#assetsPhase')) {
       var txt = a.running
         ? ('第 ' + Math.min(done + 1, total) + '/' + total + ' 项' + (a.current ? ' · ' + a.current : ''))
-        : (a.message || '—');
+        : ((a.message || '—') + (!a.running && a.first_err ? '（' + a.first_err + '）' : ''));
       $('#assetsPhase').textContent = txt;
     }
   }
@@ -3448,7 +3481,6 @@
       Api.assetsList().then(function (list) {
         btn.disabled = false;
         renderAssetGroups(list);
-        if ($('#assetsHint')) $('#assetsHint').textContent = '已列出资源分类，默认全选';
         if ($('#btnAssetsGo')) $('#btnAssetsGo').hidden = false;
         if (!list || !list.groups || !list.groups.length) toast('清单里没有资源', true);
       }).catch(function (e) {
@@ -3772,43 +3804,91 @@
 
   /* ================= 音乐 ================= */
 
-  var MUSIC = { mode: 0, index: 0, items: [] };   /* 0 = 列表循环，与固件缺省一致 */
+  var MUSIC = { mode: 0, index: 0, items: [], busy: false, paused: false };
+  var MUSIC_MODE_NAME = ['列表循环', '单曲循环', '随机播放', '顺序播放'];
+  var MUSIC_TIMER = null;
 
   function renderMusicUI() {
     $$('#musicMode button').forEach(function (b) {
       b.classList.toggle('sel', parseInt(b.dataset.mode, 10) === MUSIC.mode);
     });
     var box = $('#musicList');
-    if (!box) return;
-    if (!MUSIC.items.length) {
-      box.innerHTML = '<div class="music-empty">' +
-        (Api.isOnline() ? 'TF 卡 music 目录里没有 .wav 文件' : '连上设备后才能读取音乐库') +
-        '</div>';
-    } else {
-      box.innerHTML = MUSIC.items.map(function (n, i) {
-        return '<button type="button" class="music-item' + (i === MUSIC.index ? ' on' : '') +
-               '" data-i="' + i + '"><span class="idx">' + pad2(i + 1) + '</span><span>' +
-               esc(n) + '</span></button>';
-      }).join('');
+    if (box) {
+      if (!MUSIC.items.length) {
+        box.innerHTML = '<div class="music-empty">' +
+          (Api.isOnline() ? 'TF 卡 music 目录里没有 .wav 文件' : '连上设备后才能读取音乐库') +
+          '</div>';
+      } else {
+        box.innerHTML = MUSIC.items.map(function (n, i) {
+          return '<button type="button" class="music-item' + (i === MUSIC.index ? ' on' : '') +
+                 '" data-i="' + i + '"><span class="idx">' + pad2(i + 1) + '</span><span>' +
+                 esc(n) + '</span></button>';
+        }).join('');
+      }
     }
+    if ($('#musicCount')) $('#musicCount').textContent = MUSIC.items.length + ' 首';
     if ($('#musicNow')) $('#musicNow').textContent = MUSIC.items[MUSIC.index] || '—';
+
+    var playing = MUSIC.busy && !MUSIC.paused;
+    var use = $('#btnMusicPlay') ? $('#btnMusicPlay').querySelector('use') : null;
+    if (use) {
+      use.setAttribute('href', playing ? '#i-pause' : '#i-play');
+      use.setAttribute('xlink:href', playing ? '#i-pause' : '#i-play');
+    }
+    if ($('#btnMusicPlay')) $('#btnMusicPlay').setAttribute('aria-label', playing ? '暂停' : '播放');
+    if ($('#musicState')) {
+      $('#musicState').textContent = !Api.isOnline() ? '未连接设备'
+        : !MUSIC.items.length ? '没有可播放的音乐'
+        : playing ? ('正在播放 · ' + (MUSIC_MODE_NAME[MUSIC.mode] || ''))
+        : MUSIC.busy ? '已暂停'
+        : '已停止';
+    }
+  }
+
+  function applyMusicState(r) {
+    if (!r) return;
+    if (r.items) MUSIC.items = r.items;
+    if (typeof r.index === 'number') MUSIC.index = r.index;
+    if (typeof r.mode === 'number') MUSIC.mode = r.mode;
+    if (typeof r.busy === 'boolean') MUSIC.busy = r.busy;
+    if (typeof r.paused === 'boolean') MUSIC.paused = r.paused;
+    renderMusicUI();
   }
 
   function loadMusic(notify) {
     loadSoundPacks();
     if (!Api.isOnline()) {
-      MUSIC.items = []; renderMusicUI();
+      MUSIC.items = []; MUSIC.busy = false; MUSIC.paused = false;
+      renderMusicUI();
       if (notify) toast('未连接设备，无法读取音乐库', true);
       return;
     }
     Api.musicList().then(function (r) {
-      MUSIC.items = (r && r.items) || [];
-      MUSIC.mode = (r && typeof r.mode === 'number') ? r.mode : 0;
-      MUSIC.index = (r && typeof r.index === 'number') ? r.index : 0;
-      renderMusicUI();
+      applyMusicState(r);
       if (notify) toast(MUSIC.items.length ? '读取到 ' + MUSIC.items.length + ' 首' : 'music 目录里没有 .wav');
     }).catch(function (e) {
       if (notify) toast('读取失败：' + (e && e.message || '未知错误'), true);
+    });
+  }
+
+  /* 进音乐页才轮询：曲目播完会自动接下一首，网页得跟上设备的当前曲目 */
+  function musicPoll(on) {
+    if (MUSIC_TIMER) { clearInterval(MUSIC_TIMER); MUSIC_TIMER = null; }
+    if (!on) return;
+    MUSIC_TIMER = setInterval(function () {
+      if (!Api.isOnline()) return;
+      Api.musicList().then(applyMusicState).catch(function () {});
+    }, 5000);
+  }
+
+  function musicCmd(payload) {
+    if (!Api.isOnline()) { toast('未连接设备', true); return Promise.resolve(null); }
+    return Api.musicCmd(payload).then(function (r) {
+      applyMusicState(r);
+      return r;
+    }).catch(function (e) {
+      toast(e && e.message || '操作失败', true);
+      return null;
     });
   }
 
@@ -3816,17 +3896,49 @@
     b.addEventListener('click', function () {
       MUSIC.mode = parseInt(b.dataset.mode, 10) || 0;
       renderMusicUI();
+      if (!Api.isOnline()) { toast('未连接设备', true); return; }
+      (cfgCache ? Promise.resolve(cfgCache) : Api.getConfig()).then(function (c) {
+        c = c || {};
+        c.music_mode = MUSIC.mode;
+        cfgCache = c;
+        return Api.setConfig(c);
+      }).then(function () {
+        toast('播放模式：' + (MUSIC_MODE_NAME[MUSIC.mode] || ''));
+      }).catch(function (e) {
+        toast('模式保存失败：' + (e && e.message || '未知错误'), true);
+      });
     });
   });
 
   $('#musicList').addEventListener('click', function (e) {
     var item = e.target.closest ? e.target.closest('.music-item') : null;
     if (!item) return;
-    MUSIC.index = parseInt(item.dataset.i, 10) || 0;
-    renderMusicUI();
+    musicCmd({ action: 'play', index: parseInt(item.dataset.i, 10) || 0 });
   });
 
   $('#btnMusicReload').addEventListener('click', function () { loadMusic(true); });
+
+  $('#btnMusicPlay').addEventListener('click', function () {
+    if (!MUSIC.items.length) { toast('没有可播放的音乐', true); return; }
+    if (MUSIC.busy && !MUSIC.paused) musicCmd({ action: 'pause' });
+    else musicCmd({ action: 'play', index: MUSIC.index });
+  });
+
+  function musicStep(delta) {
+    var n = MUSIC.items.length;
+    if (!n) { toast('没有可播放的音乐', true); return; }
+    var i;
+    if (MUSIC.mode === 2 && n > 1) {
+      i = MUSIC.index;
+      for (var k = 0; k < 8 && i === MUSIC.index; k++) i = Math.floor(Math.random() * n);
+    } else {
+      i = (MUSIC.index + delta + n) % n;
+    }
+    musicCmd({ action: 'play', index: i });
+  }
+
+  $('#btnMusicPrev').addEventListener('click', function () { musicStep(-1); });
+  $('#btnMusicNext').addEventListener('click', function () { musicStep(1); });
 
   /* ---------- 语音包 ----------
    * 列表来自设备扫描 /sdcard/sounds/*，default 永远第一。
@@ -3922,24 +4034,6 @@
     }
     if (!wav.length) return;
     musicUploadQueue(wav);
-  });
-
-  $('#btnSaveMusic').addEventListener('click', function () {
-    if (!Api.isOnline()) { toast('未连接设备', true); return; }
-    var btn = $('#btnSaveMusic');
-    btn.disabled = true;
-    (cfgCache ? Promise.resolve(cfgCache) : Api.getConfig())
-      .then(function (c) {
-        c = c || {};
-        c.music_mode = MUSIC.mode;
-        c.music_index = MUSIC.index;
-        if ($('#setSoundPack')) c.sound_pack = $('#setSoundPack').value || 'default';
-        cfgCache = c;
-        return Api.setConfig(c);
-      })
-      .then(function () { toast('音乐设置已保存，下次长按 KEY 生效'); })
-      .catch(function (e) { toast('保存失败：' + (e && e.message || '未知错误'), true); })
-      .then(function () { btn.disabled = false; });
   });
 
   $('#btnRefreshNow').addEventListener('click', function () {
@@ -4217,6 +4311,181 @@
   ['btnOtaCancel', 'btnOtaDlgClose'].forEach(function (id) {
     $('#' + id).addEventListener('click', closeOtaDialog);
   });
+
+  /* ================= 纪念日 ================= */
+
+  var ANNIV = [];
+  var ANNIV_COLORS = ['#2f5c9e', '#3f8a4a', '#d9a400'];
+
+  function annivDays(m, y) {
+    var t = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] || 31;
+    if (m === 2) {
+      var yy = y || 2024;
+      if ((yy % 4 === 0 && yy % 100 !== 0) || yy % 400 === 0) t = 29;
+    }
+    return t;
+  }
+
+  function annivFillDays(sel, m, y, keep) {
+    var n = annivDays(m, y);
+    sel.innerHTML = '';
+    for (var i = 1; i <= n; i++) {
+      var o = document.createElement('option');
+      o.value = i;
+      o.textContent = i + '日';
+      if (i === keep) o.selected = true;
+      sel.appendChild(o);
+    }
+    if (keep > n) sel.value = n;
+  }
+
+  function annivRow(it) {
+    var row = document.createElement('div');
+    row.className = 'anniv-row';
+
+    var d = document.createElement('div');
+    d.className = 'anniv-date';
+    var ms = document.createElement('select');
+    ms.className = 'anniv-mon';
+    for (var i = 1; i <= 12; i++) {
+      var o = document.createElement('option');
+      o.value = i;
+      o.textContent = i + '月';
+      if (i === it.m) o.selected = true;
+      ms.appendChild(o);
+    }
+    var ds = document.createElement('select');
+    ds.className = 'anniv-day';
+    annivFillDays(ds, it.m || 1, it.y, it.d || 1);
+    d.appendChild(ms);
+    d.appendChild(ds);
+
+    var every = document.createElement('label');
+    every.className = 'anniv-every';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !it.y;
+    every.appendChild(cb);
+    every.appendChild(document.createTextNode(' 每年'));
+
+    var ys = document.createElement('input');
+    ys.type = 'number';
+    ys.className = 'anniv-y';
+    ys.min = 1900;
+    ys.max = 2200;
+    ys.placeholder = '年份';
+    ys.value = it.y || '';
+    ys.disabled = !it.y;
+
+    var cols = document.createElement('div');
+    cols.className = 'anniv-colors';
+    for (var c = 0; c < 3; c++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ac' + (c === (it.c || 0) ? ' sel' : '');
+      b.dataset.c = c;
+      b.title = ['蓝', '绿', '黄'][c];
+      b.style.setProperty('--ac', ANNIV_COLORS[c]);
+      cols.appendChild(b);
+    }
+
+    var tx = document.createElement('input');
+    tx.type = 'text';
+    tx.className = 'anniv-text';
+    tx.maxLength = 12;
+    tx.placeholder = '备注，如：结婚纪念日';
+    tx.value = it.t || '';
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn ghost sm anniv-del';
+    del.textContent = '删除';
+    del.addEventListener('click', function () { row.remove(); });
+
+    ms.addEventListener('change', function () {
+      annivFillDays(ds, +ms.value, +ys.value || 0, +ds.value);
+    });
+    cb.addEventListener('change', function () {
+      ys.disabled = cb.checked;
+      if (cb.checked) ys.value = '';
+    });
+    cols.addEventListener('click', function (e) {
+      var b = e.target.closest('.ac');
+      if (!b) return;
+      $$('.ac', cols).forEach(function (x) { x.classList.toggle('sel', x === b); });
+    });
+
+    row.appendChild(d);
+    row.appendChild(every);
+    row.appendChild(ys);
+    row.appendChild(cols);
+    row.appendChild(tx);
+    row.appendChild(del);
+    return row;
+  }
+
+  function renderAnniv() {
+    var box = $('#annivList');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!ANNIV.length) {
+      var p = document.createElement('p');
+      p.className = 'anniv-empty';
+      p.textContent = '还没有纪念日。点右上角「添加一条」。';
+      box.appendChild(p);
+      return;
+    }
+    ANNIV.forEach(function (it) { box.appendChild(annivRow(it)); });
+  }
+
+  function loadAnniv() {
+    if (!$('#annivList')) return;
+    Api.annivGet().then(function (r) {
+      ANNIV = (r && r.items) || [];
+      renderAnniv();
+    }).catch(function (e) {
+      toast('读取纪念日失败：' + e.message, true);
+    });
+  }
+
+  function collectAnniv() {
+    var out = [];
+    $$('.anniv-row', $('#annivList')).forEach(function (row) {
+      var cb = $('.anniv-every input', row);
+      var y = cb && cb.checked ? 0 : (+$('.anniv-y', row).value || 0);
+      var sel = $('.ac.sel', row);
+      var t = $('.anniv-text', row).value.trim();
+      out.push({
+        m: +$('.anniv-mon', row).value,
+        d: +$('.anniv-day', row).value,
+        y: y,
+        c: sel ? +sel.dataset.c : 0,
+        t: t || '纪念日'
+      });
+    });
+    return out;
+  }
+
+  if ($('#btnAnnivAdd')) {
+    $('#btnAnnivAdd').addEventListener('click', function () {
+      var now = new Date();
+      ANNIV.push({ m: now.getMonth() + 1, d: now.getDate(), y: 0, c: 0, t: '' });
+      renderAnniv();
+    });
+  }
+
+  if ($('#btnAnnivSave')) {
+    $('#btnAnnivSave').addEventListener('click', function () {
+      var items = collectAnniv();
+      Api.annivSet(items).then(function () {
+        ANNIV = items;
+        toast('已保存 ' + items.length + ' 条纪念日');
+        Api.refreshNow().catch(function () {});
+      }).catch(function (e) {
+        toast('保存失败：' + e.message, true);
+      });
+    });
+  }
 
   /* ================= 启动 ================= */
 

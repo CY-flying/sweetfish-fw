@@ -596,14 +596,40 @@ var Api = (function () {
       return req('/api/ota/online', { method: 'POST', timeout: 15000 });
     },
 
-    /* 音乐库：只读列表，选中与模式走 setConfig */
+    /* 音乐库：列表 + 当前曲目 + 播放状态 */
     musicList: function () {
       if (!base) return Promise.resolve({ ok: true, count: 0, index: 0, mode: 0, items: [] });
       return req('/api/music', { timeout: 8000 });
     },
 
-    /* 列出 SD 卡某一层目录 */
-    fsList: function (path) {
+    /* 播放控制：{action:'play'|'stop'|'pause'|'playpause', index:N} */
+    musicCmd: function (payload) {
+      if (!base) return Promise.reject(new Error('未连接设备'));
+      return req('/api/music', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload || {}),
+        timeout: 15000
+      });
+    },
+
+    /* 纪念日整表：{items:[{m,d,y,c,t}]}，y=0 表示每年 */
+    annivGet: function () {
+      if (!base) return Promise.resolve({ ok: true, items: [] });
+      return req('/api/anniv', { timeout: 8000 });
+    },
+
+    annivSet: function (items) {
+      if (!base) return Promise.reject(new Error('未连接设备'));
+      return req('/api/anniv', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: items || [] }),
+        timeout: 15000
+      });
+    },
+
+    /* 列出 SD 卡某一层目录 */    fsList: function (path) {
       if (!base) return Promise.resolve({ ok: true, path: '/', entries: [] });
       return req('/api/files?path=' + encodeURIComponent(path || '/'), { timeout: 10000 });
     },
@@ -650,6 +676,12 @@ var Api = (function () {
     previewBeep: function () {
       if (!base) return Promise.reject(new Error('未连接设备'));
       return req('/api/beep', { method: 'POST', timeout: 8000 });
+    },
+
+    /* 立刻重画一帧（纪念日保存后想让屏上马上变） */
+    refreshNow: function () {
+      if (!base) return Promise.resolve({ ok: false });
+      return req('/api/refresh', { method: 'POST', timeout: 25000 });
     },
 
     sleep: function () {

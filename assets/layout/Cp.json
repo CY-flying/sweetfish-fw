@@ -1,12 +1,11 @@
 {
-  "version": 13,
+  "version": 17,
   "name": "workbench_portrait",
   "canvas": [
     480,
     800
   ],
-  "rotate": 90,
-  "_note": "竖屏工作台。顶部只留大号小时（正中），不再排日期/星期——下面的月历已经说明了今天是几号。第二行右侧是水怪/印章/电量/月亮标记，左侧是天气（没网时那一行只留标记，空着透气）。中部温湿度各占一行：温度计/水滴图元与 48 号数字等高，右侧是变化量（红升蓝降箭头 + 绝对值）。下部彩色月历，最底一整条花草带（草更高更密、四朵带茎叶的花，取到天气时中间换氛围图）。",
+  "_note": "工作台竖版。顶部大号小时，左侧标记。第二行天气+城市+最低～最高温，下面一行四格符号（紫外线/风/降水/空气）。温湿度两栏，下接月历与底部风景带。",
   "layers": [
     {
       "type": "rect",
@@ -21,10 +20,10 @@
     {
       "type": "text",
       "rect": [
-        60,
-        2,
+        81,
+        0,
         360,
-        82
+        80
       ],
       "font": "mono48",
       "color": 0,
@@ -36,8 +35,8 @@
       "type": "icon",
       "id": "mark_odd",
       "rect": [
-        420,
-        92,
+        180,
+        22,
         36,
         36
       ],
@@ -49,8 +48,8 @@
       "type": "icon",
       "id": "mark_even",
       "rect": [
-        420,
-        92,
+        180,
+        22,
         36,
         36
       ],
@@ -62,8 +61,8 @@
       "type": "icon",
       "id": "mark_bat",
       "rect": [
-        420,
-        92,
+        180,
+        22,
         36,
         36
       ],
@@ -76,7 +75,7 @@
       "src": "now",
       "rect": [
         20,
-        94,
+        84,
         48,
         48
       ],
@@ -85,10 +84,10 @@
     {
       "type": "text",
       "rect": [
-        78,
-        92,
-        200,
-        28
+        76,
+        80,
+        110,
+        26
       ],
       "font": "mono24",
       "color": 0,
@@ -100,9 +99,9 @@
     {
       "type": "text",
       "rect": [
-        78,
-        120,
-        200,
+        76,
+        108,
+        110,
         20
       ],
       "font": "mono16",
@@ -115,38 +114,123 @@
     {
       "type": "text",
       "rect": [
-        276,
-        92,
-        124,
-        26
+        20,
+        130,
+        200,
+        36
       ],
-      "font": "mono24",
-      "color": 3,
-      "align": "right",
+      "font": "mono32",
+      "color": 0,
+      "align": "left",
       "valign": "middle",
-      "format": "H {HI}",
+      "format": "{LOHI}",
       "when": "wx"
     },
     {
-      "type": "text",
+      "type": "glyph",
+      "shape": "sun",
       "rect": [
-        276,
-        120,
-        124,
+        262,
+        88,
+        20,
+        20
+      ],
+      "color": 2
+    },
+    {
+      "type": "text",
+      "format": "{UV} {UVT}",
+      "rect": [
+        284,
+        84,
+        76,
+        26
+      ],
+      "font": "mono24",
+      "color": 2,
+      "align": "left",
+      "valign": "middle"
+    },
+    {
+      "type": "glyph",
+      "shape": "compass",
+      "rect": [
+        364,
+        88,
+        20,
+        20
+      ],
+      "color": 0
+    },
+    {
+      "type": "text",
+      "format": "{WIND}",
+      "rect": [
+        386,
+        84,
+        88,
+        26
+      ],
+      "font": "mono24",
+      "color": 0,
+      "align": "left",
+      "valign": "middle"
+    },
+    {
+      "type": "glyph",
+      "shape": "umbrella",
+      "rect": [
+        264,
+        136,
+        18,
+        20
+      ],
+      "color": 4
+    },
+    {
+      "type": "text",
+      "format": "{PP}%",
+      "rect": [
+        284,
+        132,
+        76,
         26
       ],
       "font": "mono24",
       "color": 4,
-      "align": "right",
-      "valign": "middle",
-      "format": "L {LO}",
-      "when": "wx"
+      "align": "left",
+      "valign": "middle"
+    },
+    {
+      "type": "glyph",
+      "shape": "aqi",
+      "rect": [
+        364,
+        136,
+        20,
+        20
+      ],
+      "color": 5
+    },
+    {
+      "type": "text",
+      "format": "{AQIT} {AQI}",
+      "rect": [
+        386,
+        132,
+        92,
+        26
+      ],
+      "font": "mono24",
+      "color": 5,
+      "align": "left",
+      "valign": "middle"
     },
     {
       "type": "rect",
       "rect": [
         20,
-        150,
+        176,
         440,
         1
       ],
@@ -156,24 +240,24 @@
       "type": "text",
       "rect": [
         78,
-        156,
+        190,
         240,
         20
       ],
       "font": "mono16",
-      "color": 0,
+      "color": 3,
       "align": "left",
       "valign": "middle",
-      "format": "INDOOR TEMP"
+      "format": "室内温度"
     },
     {
       "type": "glyph",
       "shape": "thermo",
       "rect": [
         24,
-        182,
-        46,
-        52
+        206,
+        42,
+        50
       ],
       "color": 3
     },
@@ -181,12 +265,12 @@
       "type": "text",
       "rect": [
         80,
-        178,
+        202,
         140,
-        60
+        58
       ],
       "font": "mono48",
-      "color": 0,
+      "color": 3,
       "align": "right",
       "valign": "middle",
       "format": "{T}"
@@ -195,24 +279,24 @@
       "type": "text",
       "rect": [
         226,
-        192,
+        216,
         26,
-        32
+        30
       ],
       "font": "mono24",
-      "color": 0,
+      "color": 3,
       "align": "left",
       "valign": "middle",
-      "format": "C"
+      "format": "℃"
     },
     {
       "type": "chart",
       "src": "temp",
       "rect": [
         252,
-        156,
+        188,
         172,
-        94
+        90
       ],
       "font": "mono16"
     },
@@ -220,7 +304,7 @@
       "type": "rect",
       "rect": [
         20,
-        252,
+        286,
         440,
         1
       ],
@@ -230,7 +314,7 @@
       "type": "text",
       "rect": [
         78,
-        258,
+        290,
         240,
         20
       ],
@@ -238,16 +322,16 @@
       "color": 4,
       "align": "left",
       "valign": "middle",
-      "format": "REL HUMIDITY"
+      "format": "相对湿度"
     },
     {
       "type": "glyph",
       "shape": "drop",
       "rect": [
         24,
-        284,
-        46,
-        52
+        306,
+        42,
+        50
       ],
       "color": 4
     },
@@ -255,9 +339,9 @@
       "type": "text",
       "rect": [
         80,
-        280,
+        302,
         80,
-        60
+        58
       ],
       "font": "mono48",
       "color": 4,
@@ -269,22 +353,22 @@
       "type": "text",
       "rect": [
         164,
-        294,
-        64,
+        316,
+        60,
         24
       ],
       "font": "mono24",
       "color": 4,
       "align": "left",
       "valign": "middle",
-      "format": "%RH"
+      "format": "%"
     },
     {
       "type": "chart",
       "src": "hum",
       "rect": [
         246,
-        268,
+        288,
         174,
         86
       ],
@@ -294,7 +378,7 @@
       "type": "rect",
       "rect": [
         20,
-        354,
+        388,
         440,
         1
       ],
@@ -304,19 +388,19 @@
       "type": "calendar",
       "rect": [
         20,
-        360,
+        392,
         440,
-        330
+        300
       ],
       "font": "mono32"
     },
     {
       "type": "scenery",
       "rect": [
-        20,
+        0,
         694,
-        440,
-        100
+        480,
+        106
       ]
     }
   ]
