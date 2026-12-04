@@ -1,8 +1,8 @@
 {
-  "ver": "2.20261204.13-beta",
-  "bin": "https://raw.giteeusercontent.com/CY-flying/sweetfish-fw/raw/main/photopainter_album_2.20261204.13-beta.bin",
-  "sha256": "0c2d00456f8d166a9dd70ee4a7754dd328816693134a444f7cfb2a8cb05b5127",
-  "size": 2221904,
+  "ver": "2.20261204.14-beta",
+  "bin": "https://raw.giteeusercontent.com/CY-flying/sweetfish-fw/raw/main/photopainter_album_2.20261204.14-beta.bin",
+  "sha256": "c4004766108f1e28d8ef20294c7215c7bc1493385c02ea2c8c9fc3655345c321",
+  "size": 2231632,
   "desc": [
     "底部风景重画：连绵远山、山脚林海、两层树林与红砖小屋，恢复立体纵深",
     "天气栏补齐紫外线、风力风向、降水概率、空气质量，改为箭头/雨伞/树叶图标",
